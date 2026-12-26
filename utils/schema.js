@@ -1,0 +1,27 @@
+import { pgTable, jsonb, serial, varchar, text } from "drizzle-orm/pg-core";
+export const MockInterview=pgTable('mockInterview',{
+    id:serial('id').primaryKey(),
+    jsonMockResp:text('jsonMockResp').notNull(),
+    jobPosition:varchar('jobPosition').notNull(),
+    jobDesc:varchar('jobDesc').notNull(),
+    jobExperience:varchar('jobExperience').notNull(),
+    ownerId:varchar('ownerId'),
+    createdBy:varchar('createdBy').notNull(),
+    createdAt:varchar('createdAt').notNull(),
+    mockId:varchar('mockId').notNull()
+})
+
+export const UserAnswer=pgTable('userAnswer',{
+    id:serial('id').primaryKey(),
+    mockIdRef:varchar('mockId').notNull(),
+    question:varchar('question').notNull(),
+    submissionId:varchar('submissionId').unique(),
+    details:jsonb('details'),
+    userAns:text('userAns'),
+    feedback:text('feedback'),
+    rating:varchar('rating'),
+    communicationScore:varchar('communicationScore'),
+    confidenceScore:varchar('confidenceScore'),
+    userEmail:varchar('userEmail'),
+    createdAt:varchar('createdAt')
+})
