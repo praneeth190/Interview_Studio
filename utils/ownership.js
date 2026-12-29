@@ -8,7 +8,8 @@ export async function identity() {
   const user = await currentUser();
   const primary = user?.primaryEmailAddress;
   if (primary?.verification?.status !== "verified") throw new Error("Verified sign-in required");
-  return { id: user.id, email: primary.emailAddress };
+  const name = user.username || user.firstName || user.lastName || primary.emailAddress.split("@")[0];
+  return { id: user.id, email: primary.emailAddress, name };
 }
 
 export function owns(user) {

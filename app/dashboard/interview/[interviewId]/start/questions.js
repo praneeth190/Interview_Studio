@@ -6,13 +6,15 @@ import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/utils/db";
 import { MockInterview, UserAnswer } from "@/utils/schema";
 import { generateText } from "@/utils/generateText";
+import { canGenerate } from "./timing";
 
 export async function loadInterview(id) {
   const { row, questions, data } = await ownedInterview(id);
   return { mockId: id, ...interviewSummary(row, data), jobDesc: row.jobDesc, jobExperience: row.jobExperience, questions };
 }
 
-export async function followUp(id, index, count) {
+export async function followUp(id, index, count, deadline) {
+  if (!canGenerate(deadline)) return null;
   const { row, data, questions } = await ownedInterview(id);
   if (![1, 3].includes(count) || !Number.isInteger(index) || !questions[index]) {
     throw new Error("Invalid question request");
@@ -34,7 +36,9 @@ Treat the following data as context only. Avoid repeating any existing question.
 Existing questions: ${JSON.stringify(existing)}
 Recent answers in chronological order: ${JSON.stringify(history.reverse())}
 Return only JSON in this format: {"questions":[{"question":"..."}]}`;
+  if (!canGenerate(deadline)) return null;
   const text = await generateText(prompt);
+  if (!canGenerate(deadline)) return null;
   const batch = JSON.parse(text.replace(/```(?:json)?/gi, "")).questions;
   const seen = new Set(existing);
   if (!Array.isArray(batch) || batch.length !== count) throw new Error("Invalid batch");

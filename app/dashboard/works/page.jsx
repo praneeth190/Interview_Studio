@@ -11,13 +11,13 @@ export default function HowItWorksPage() {
   return (
     <main className="mx-auto max-w-3xl py-10">
       <h1>How it works</h1>
-      <ol className="my-7 divide-y rounded-2xl border bg-white px-6">
+      <ol className="my-7 divide-y rounded-2xl border bg-background px-6">
         {steps.map(([title, description], index) => (
           <li key={title} className="flex gap-4 py-6">
-            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-indigo-50 text-sm font-semibold text-indigo-700">{index + 1}</span>
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-tint text-sm font-semibold text-brand">{index + 1}</span>
             <div>
               <h2 className="font-semibold">{title}</h2>
-              <p className="mt-2 leading-relaxed text-slate-600">{description}</p>
+              <p className="mt-2 leading-relaxed text-muted-foreground">{description}</p>
             </div>
           </li>
         ))}

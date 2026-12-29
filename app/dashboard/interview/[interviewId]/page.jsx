@@ -60,21 +60,20 @@ function Interview({ params }) {
     }
 
     return (
-        <div className="py-9">
+        <div className="py-5">
 
-            <div className="mb-8">
+            <div className="mb-5">
                 <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground mb-1">
                     Interview prep
                 </p>
                 <h1>{interviewData.jobPosition}</h1>
-                <p className="mt-2 text-slate-600">{[interviewData.mode, interviewData.difficulty, "10 minutes"].filter(Boolean).join(" ? ")}</p>
+                <p className="mt-2 text-muted-foreground">{[interviewData.mode, interviewData.difficulty, "10 minutes"].filter(Boolean).join(" · ")}</p>
             </div>
 
-            <ResumeMatch match={interviewData.match} />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
 
                 {/* Job details card */}
-                <div className="bg-background border border-border rounded-xl p-5 flex flex-col gap-4">
+                <div className="bg-background border rounded-xl p-5 flex flex-col gap-4">
                     <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                         Job details
                     </p>
@@ -102,50 +101,55 @@ function Interview({ params }) {
                 </div>
 
                 {/* Webcam panel */}
-                <div className="flex flex-col gap-3">
-                    {webCamEnable && !camError ? (
-                        <div className="rounded-xl overflow-hidden border border-border bg-black">
+                <div className="order-first flex min-w-0 flex-col gap-3 md:order-none">
+                    <div className="flex h-[clamp(10rem,34svh,17rem)] flex-col items-center justify-center gap-3 overflow-hidden rounded-xl border bg-muted">
+                        {webCamEnable && !camError ? (
                             <Webcam
                                 audio muted
                                 onUserMedia={setStream}
                                 onUserMediaError={() => { setWebCamEnable(false); setCamError(true); }}
                                 mirrored={true}
-                                className="w-full aspect-[4/3] object-cover"
+                                className="h-full w-full object-cover"
                             />
-                        </div>
-                    ) : (
-                        <div className="bg-muted border border-border rounded-xl aspect-[4/3] flex flex-col items-center justify-center gap-3">
-                            <CameraIcon className="w-10 h-10 text-muted-foreground opacity-40" />
-                            <p className="text-xs text-muted-foreground">
-                                {camError ? 'Camera access denied' : 'Camera disabled'}
-                            </p>
-                        </div>
-                    )}
+                        ) : (
+                            <>
+                                <CameraIcon className="w-10 h-10 text-muted-foreground opacity-40" />
+                                <p className="text-xs text-muted-foreground">
+                                    {camError ? 'Camera access denied' : 'Camera disabled'}
+                                </p>
+                            </>
+                        )}
+                    </div>
 
-                    <button
-                        onClick={() => { setStream(null); setCamError(false); setWebCamEnable(!webCamEnable); }}
-                        className="w-full h-9 text-sm border border-border rounded-lg bg-transparent text-foreground hover:bg-muted transition-colors"
-                    >
-                        {webCamEnable ? 'Disable webcam & microphone' : 'Enable webcam & microphone'}
-                    </button>
+                    <div className="flex flex-wrap gap-2">
+                        <button
+                            onClick={() => { setStream(null); setCamError(false); setWebCamEnable(!webCamEnable); }}
+                            className="min-h-10 flex-auto rounded-lg border px-3 py-2 text-sm text-foreground transition-colors hover:bg-muted"
+                        >
+                            {webCamEnable ? 'Disable webcam & microphone' : 'Enable webcam & microphone'}
+                        </button>
+                        <button
+                            onClick={handleStartInterview}
+                            className="min-h-10 flex-auto rounded-lg bg-foreground px-5 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
+                        >
+                            Start interview
+                        </button>
+                    </div>
 
                     {webCamEnable && stream && <AudioVisualizer stream={stream} isRecording />}
                     {camError && (
-                        <p className="text-xs text-red-500 text-center">
+                        <p className="text-xs text-red-600 dark:text-red-400 text-center">
                             Could not access camera. Check browser permissions and try again.
                         </p>
                     )}
                 </div>
             </div>
 
-            <div className="flex justify-end mt-6 pt-6 border-t border-border">
-                <button
-                    onClick={handleStartInterview}
-                    className="h-9 px-5 text-sm font-medium rounded-lg bg-foreground text-background hover:opacity-90 transition-opacity"
-                >
-                    Start interview
-                </button>
-            </div>
+            {interviewData.match && (
+                <div className="mt-5">
+                    <ResumeMatch match={interviewData.match} />
+                </div>
+            )}
         </div>
     );
 }

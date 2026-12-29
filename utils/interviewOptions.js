@@ -1,11 +1,15 @@
 export const modes = {
-  Technical: "Test role-specific fundamentals, troubleshooting and practical decisions.",
-  Behavioral: "Ask for real examples of collaboration, conflict and ownership. Evaluate situation, action and result.",
-  "HR screening": "Explore motivation, role fit, career goals and communication.",
+  Technical: "Role-specific skills and troubleshooting",
+  Behavioral: "Teamwork, ownership and conflict",
+  "HR screening": "Motivation, role fit and career goals",
+  Mixed: "Skills, projects and work experiences",
+};
+
+// Keep the original context when reviewing or resuming older interviews.
+const previousModes = {
   "System design": "Explore architecture, scaling, reliability and trade-offs.",
   Coding: "Ask for algorithms, pseudocode, complexity and test cases. Answers are reviewed as text.",
   Leadership: "Explore prioritization, delegation, coaching and team decisions.",
-  Mixed: "Balance role-specific skills, project experience and behavioral scenarios.",
 };
 
 export const difficulties = {
@@ -16,8 +20,9 @@ export const difficulties = {
 };
 
 export function interviewContext({ mode, difficulty }) {
-  if (!Object.hasOwn(modes, mode) || !Object.hasOwn(difficulties, difficulty)) return "";
-  return [mode, modes[mode], difficulty, difficulties[difficulty]].join(" ");
+  const options = Object.hasOwn(modes, mode) ? modes : previousModes;
+  if (!Object.hasOwn(options, mode) || !Object.hasOwn(difficulties, difficulty)) return "";
+  return [mode, options[mode], difficulty, difficulties[difficulty]].join(". ");
 }
 
 export function interviewSummary(row, data) {

@@ -37,7 +37,7 @@ function QuestionsSection({ mockInterviewQuestion, activeQuestionIndex }) {
   };
 
   return (
-    <div className="bg-background border border-border rounded-2xl p-5 flex flex-col gap-5 h-full">
+    <div className="bg-background border rounded-2xl p-5 flex flex-col gap-5 h-full">
 
       <div className="text-sm font-medium text-muted-foreground">
         Question {activeQuestionIndex + 1}
@@ -46,7 +46,7 @@ function QuestionsSection({ mockInterviewQuestion, activeQuestionIndex }) {
       <div className="border-t border-border" />
 
       <div className="flex-1">
-        <p className="text-[15px] leading-[1.75] text-foreground">
+        <p key={activeQuestionIndex} className="question-copy text-lg leading-[1.75] text-foreground">
           {mockInterviewQuestion?.[activeQuestionIndex]?.question}
         </p>
       </div>
@@ -56,7 +56,7 @@ function QuestionsSection({ mockInterviewQuestion, activeQuestionIndex }) {
           onClick={() => speak(mockInterviewQuestion?.[activeQuestionIndex]?.question)}
           className={`flex items-center gap-1.5 h-7 px-3 text-xs rounded-lg border transition-colors ${
             isSpeaking
-              ? "border-red-200 bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-950/20 dark:border-red-900 dark:text-red-400"
+              ? "border-red-200 bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-950/20 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-900/40"
               : "border-border bg-transparent text-muted-foreground hover:bg-muted"
           }`}
         >

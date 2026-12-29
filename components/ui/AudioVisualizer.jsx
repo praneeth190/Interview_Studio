@@ -40,7 +40,7 @@ function AudioVisualizer({ stream, isRecording }) {
         const y = (H - barH) / 2;
 
         const alpha = 0.3 + pct * 0.7;
-        ctx.fillStyle = `rgba(30, 30, 30, ${alpha})`;
+        ctx.fillStyle = `rgba(112, 116, 246, ${alpha})`;
         ctx.beginPath();
         if (ctx.roundRect) {
           ctx.roundRect(x, y, barW, barH, barW / 2);

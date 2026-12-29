@@ -33,8 +33,8 @@ function Breakdown({ values }) {
           <div className="mb-1.5 flex justify-between gap-2 text-sm">
             <dt>{label}</dt><dd className="font-semibold tabular-nums">{value}/10</dd>
           </div>
-          <div className="h-1.5 rounded-full bg-slate-100">
-            <div className="h-full rounded-full bg-indigo-500" style={{width: value * 10 + "%"}} />
+          <div className="h-1.5 rounded-full bg-muted">
+            <div className="score-fill h-full rounded-full bg-indigo-500" style={{width: value * 10 + "%"}} />
           </div>
         </div>
       ))}
@@ -45,23 +45,23 @@ function Breakdown({ values }) {
 function AnswerReview({ item, summary, onRetry, reviewing, error }) {
   const details = item.details ?? {};
   const rating = score(item.rating);
-  const badge = rating == null ? "bg-amber-50 text-amber-800" :
-    rating >= 7 ? "bg-emerald-50 text-emerald-800" : "bg-indigo-50 text-indigo-800";
+  const badge = rating == null ? "bg-amber-50 dark:bg-amber-950 text-amber-800 dark:text-amber-300" :
+    rating >= 7 ? "bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300" : "bg-tint text-brand";
   return (
-    <details className="group rounded-2xl border border-slate-200 bg-white shadow-xs open:border-indigo-200">
+    <details className="group rounded-2xl border bg-background shadow-xs open:border-tint-border">
       <summary className="flex cursor-pointer list-none items-center gap-3 rounded-2xl p-4 focus-visible:outline-indigo-500 sm:gap-5 sm:p-5">
-        <span className="rounded-lg bg-slate-100 px-2.5 py-2 text-xs font-semibold text-slate-600">{summary}</span>
+        <span className="rounded-lg bg-muted px-2.5 py-2 text-xs font-semibold text-muted-foreground">{summary}</span>
         <span className="min-w-0 flex-1 break-words text-sm font-medium leading-relaxed sm:text-base">{item.question}</span>
         <span className={`rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums ${badge}`}>
           {rating == null ? "Unscored" : rating + "/10"}
         </span>
-        <ChevronDown aria-hidden className="size-4 shrink-0 text-slate-500 transition-transform group-open:rotate-180" />
+        <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
       </summary>
       <div className="grid gap-6 border-t p-5 sm:p-6 lg:grid-cols-[2fr_1fr]">
         <div className="min-w-0 space-y-5 text-sm leading-6 break-words">
-          <div className="rounded-xl bg-slate-50 p-4">
+          <div className="rounded-xl bg-muted p-4">
             <h3 className="mb-1 font-semibold">Your answer</h3>
-            <p className="whitespace-pre-wrap text-slate-700">{item.userAns || "No transcript available"}</p>
+            <p className="whitespace-pre-wrap text-foreground">{item.userAns || "No transcript available"}</p>
           </div>
           {item.feedback && <div><h3 className="mb-1 font-semibold">Feedback</h3><p>{item.feedback}</p></div>}
           {[
@@ -71,8 +71,8 @@ function AnswerReview({ item, summary, onRetry, reviewing, error }) {
             ["Next exercise", details.practice, Lightbulb],
           ].map(([title, body, Icon]) => body && (
             <div key={title}>
-              <h3 className="mb-1 flex items-center gap-2 font-semibold"><Icon className="size-4 text-indigo-600" />{title}</h3>
-              <p className="whitespace-pre-wrap text-slate-700">{body}</p>
+              <h3 className="mb-1 flex items-center gap-2 font-semibold"><Icon className="size-4 text-brand" />{title}</h3>
+              <p className="whitespace-pre-wrap text-foreground">{body}</p>
             </div>
           ))}
         </div>
@@ -81,13 +81,13 @@ function AnswerReview({ item, summary, onRetry, reviewing, error }) {
             <><h3 className="mb-4 font-semibold">Score breakdown</h3><Breakdown values={{Overall: rating, ...metrics(item)}} /></>
           ) : (
             <div className="space-y-3 text-sm">
-              <Clock3 className="size-5 text-amber-600" />
+              <Clock3 className="size-5 text-amber-600 dark:text-amber-400" />
               <h3 className="font-semibold">Answer saved</h3>
-              <p className="text-slate-600">This answer has no score yet. It’s excluded from your average.</p>
+              <p className="text-muted-foreground">This answer has no score yet. It’s excluded from your average.</p>
               {item.submissionId && <Button disabled={reviewing != null} onClick={() => onRetry(item)}>
                 {reviewing === item.id ? <Activity>Reviewing answer</Activity> : "Get feedback"}
               </Button>}
-              {error && <p role="alert" className="text-amber-900">{error}</p>}
+              {error && <p role="alert" className="text-amber-900 dark:text-amber-300">{error}</p>}
             </div>
           )}
         </aside>
@@ -144,7 +144,7 @@ function Report({ id }) {
   }
 
   if (failed) return (
-    <section role="alert" className="my-10 rounded-2xl border bg-white p-8">
+    <section role="alert" className="my-10 rounded-2xl border bg-background p-8">
       <h1 className="mb-4 text-xl">Couldn’t load this report</h1>
       <Button onClick={() => { setFailed(false); setAttempt(attempt + 1); }}>Reload report</Button>
     </section>
@@ -175,13 +175,13 @@ function Report({ id }) {
 
   return (
     <main className="mx-auto max-w-5xl py-8">
-      <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-indigo-700">
+      <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-brand">
         <ArrowLeft size={16} /> Dashboard
       </Link>
       <header className="my-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1>Interview feedback</h1>
-          <p className="mt-2 text-sm text-slate-600">{[summary.jobPosition, summary.mode, summary.difficulty, summary.createdAt].filter(Boolean).join(" · ")}</p>
+          <p className="mt-2 text-sm text-muted-foreground">{[summary.jobPosition, summary.mode, summary.difficulty, summary.createdAt].filter(Boolean).join(" · ")}</p>
         </div>
         {answers.length > 0 && <Button disabled={exporting || reviewing != null} onClick={download}>
           {exporting ? <Activity>Preparing PDF</Activity> : <><Download /> Download PDF</>}
@@ -189,14 +189,14 @@ function Report({ id }) {
       </header>
       {exportError && <p role="alert">{exportError}</p>}
       {!answers.length ? (
-        <section className="rounded-2xl border bg-white p-8 text-center">
+        <section className="rounded-2xl border bg-background p-8 text-center">
           <h2 className="text-xl font-semibold">No saved answers yet</h2>
-          <p className="my-4 text-slate-600">Record or type an answer during your interview to get a review.</p>
+          <p className="my-4 text-muted-foreground">Record or type an answer during your interview to get a review.</p>
           <Button asChild><Link href={`/dashboard/interview/${id}/start`}>Start interview</Link></Button>
         </section>
       ) : (
         <>
-          <section className="mb-6 grid overflow-hidden rounded-3xl border bg-white shadow-xs md:grid-cols-[2fr_3fr]">
+          <section className="mb-6 grid overflow-hidden rounded-3xl border bg-background shadow-xs md:grid-cols-[2fr_3fr]">
             <div className="flex flex-col justify-center bg-linear-to-br from-slate-950 to-indigo-900 p-7 text-white sm:p-9">
               <h2 className="text-sm font-medium text-indigo-100">Overall rating</h2>
               <div className="my-4 text-5xl font-semibold tracking-tight tabular-nums">
@@ -207,7 +207,7 @@ function Report({ id }) {
             </div>
             <div className="p-7">
               <h2 className="mb-5 text-lg font-semibold">Skill averages</h2>
-              {Object.keys(averages).length ? <Breakdown values={averages} /> : <p className="text-sm text-slate-600">No individual skill scores are available for this session.</p>}
+              {Object.keys(averages).length ? <Breakdown values={averages} /> : <p className="text-sm text-muted-foreground">No individual skill scores are available for this session.</p>}
             </div>
           </section>
           <ResumeMatch match={summary.match} />

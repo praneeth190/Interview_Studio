@@ -22,10 +22,10 @@ function RecordAnswerSection({ mockInterviewQuestion, activeQuestionIndex, inter
   const [cached, setCached] = useState(Boolean(draft.text));
   const submission = useRef(draft);
 
-  function edit(text) {
+  function edit(text, recorded = submission.current.recorded === true) {
     const current = submission.current;
     const submissionId = current.sent && current.text !== text ? crypto.randomUUID() : current.submissionId;
-    submission.current = { question, text, submissionId };
+    submission.current = { question, text, submissionId, recorded: recorded && Boolean(text.trim()) };
     setUserAnswer(text);
     try {
       sessionStorage.setItem(draftKey, JSON.stringify(submission.current));
@@ -41,6 +41,16 @@ function RecordAnswerSection({ mockInterviewQuestion, activeQuestionIndex, inter
 
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
+  const answerField = useRef(null);
+  const focusTranscript = useRef(false);
+
+  useEffect(() => {
+    if (!loading && focusTranscript.current && answerField.current) {
+      focusTranscript.current = false;
+      answerField.current.focus();
+      answerField.current.setSelectionRange(userAnswer.length, userAnswer.length);
+    }
+  }, [loading, userAnswer]);
 
   const [error, setError] = useState('');
 
@@ -60,9 +70,7 @@ function RecordAnswerSection({ mockInterviewQuestion, activeQuestionIndex, inter
 
   useEffect(() => {
     onBusy(loading || isRecording || (!saved && Boolean(userAnswer.trim() || error)));
-    const recorder = mediaRecorderRef.current;
-    if (expired && recorder?.state === 'recording') recorder.stop();
-  }, [expired, loading, isRecording, saved, userAnswer, error, onBusy]);
+  }, [loading, isRecording, saved, userAnswer, error, onBusy]);
 
   const startRecording = async () => {
     setStage("Connecting microphone");
@@ -112,11 +120,14 @@ function RecordAnswerSection({ mockInterviewQuestion, activeQuestionIndex, inter
       if (!response.ok || !data.text?.trim()) {
         throw new Error('Empty transcript');
       }
-      edit(data.text);
-      await saveAnswer(data.text);
+      if (!mounted.current) return;
+      const previous = submission.current.text.trimEnd();
+      focusTranscript.current = true;
+      edit([previous, data.text.trim()].filter(Boolean).join(" "), true);
     } catch {
       setError('Could not transcribe the recording. Record again or type your answer.');
     } finally {
+      audioChunksRef.current = [];
       setLoading(false);
     }
   };
@@ -139,6 +150,7 @@ function RecordAnswerSection({ mockInterviewQuestion, activeQuestionIndex, inter
           mockIdRef: interviewData.mockId,
           question,
           userAns: answer,
+          recorded: submission.current.recorded === true,
           submissionId: submission.current.submissionId,
         }),
       });
@@ -158,33 +170,39 @@ function RecordAnswerSection({ mockInterviewQuestion, activeQuestionIndex, inter
     <div className='flex items-center justify-center flex-col'>
       {isRecording && <AudioVisualizer stream={mediaRecorderRef.current.stream} isRecording />}
       <Button
-        disabled={loading || saved || !question || !user || expired}
+        disabled={loading || saved || !question || !user || (expired && !isRecording)}
         variant='outline'
         className='my-4 w-full'
         onClick={isRecording ? stopRecording : startRecording}
       >
         {isRecording ?
-          <span className='text-red-600 flex gap-2'>
+          <span className='text-red-600 dark:text-red-300 flex gap-2'>
             <Mic /> Stop Recording
           </span>
           :
-          loading ? <Activity>{stage}</Activity> : expired ? "Time is up" : "Record Answer"}
+          loading ? <Activity>{stage}</Activity> : expired ? "Time is up" : userAnswer.trim() ? "Record more" : "Record answer"}
       </Button>
 
       {(!saved || userAnswer) && <>
       <label className="self-start text-sm font-semibold" htmlFor="answer">Your answer</label>
       <textarea
+        ref={answerField}
         id="answer"
         rows={5}
-        className="w-full border rounded-xl p-3 my-3 text-sm leading-relaxed focus:outline-indigo-500"
+        className="w-full border rounded-xl p-3 my-3 text-sm leading-relaxed focus:outline-ring"
         placeholder="Type your answer or record it above"
         value={userAnswer}
         disabled={loading || isRecording || saved}
         onChange={event => edit(event.target.value)}
       />
       </>}
-      {!saved && userAnswer && <p className="text-xs text-gray-600">{cached ? "Draft saved in this tab" : "Draft in memory only"}</p>}
-      {error && <p role="alert" className="text-red-700">{error}</p>}
+      {!saved && userAnswer && (
+        <p role="status" className="text-sm text-muted-foreground">
+          {submission.current.recorded && "Review the transcript or add more before saving. "}
+          {cached ? "Draft saved in this tab." : "Draft in memory only."}
+        </p>
+      )}
+      {error && <p role="alert" className="text-red-700 dark:text-red-300">{error}</p>}
       {saved ? (
         <p role="status">{pending ? (pending === "limit" ? "Answer saved. AI usage limit reached. Request a review later from Feedback." : "Answer saved. Request a review from Feedback when the service is available.") : "Answer and feedback saved."}</p>
       ) : (
